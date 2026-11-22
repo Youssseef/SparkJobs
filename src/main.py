@@ -1,4 +1,4 @@
-# SparkJobs Engine v2.4.2 - Ubuntu 24.04 LTS CI Runner Allocation & Universal Update Alerts
+# SparkJobs Engine v2.4.3 - Universal Multi-Hub Discovery & Global Self-Healing Fallback
 import os
 import sys
 import json
@@ -213,6 +213,7 @@ def run_scanner():
             tracker[tracker_key] = True
 
     dorks_executed = set()
+    remote_hubs_executed = set()
     for tc in active_countries:
         country_name = tc.get("country", "Worldwide")
         remote_only = tc.get("remote_only", False)
@@ -233,12 +234,17 @@ def run_scanner():
             if should_run_dorks:
                 dorks_executed.add(title)
 
-            print(f"Scanning for '{title}' in '{location}' (Remote: {is_remote_flag}, ATS Dorks: {should_run_dorks})...")
+            should_run_remote_hubs = title not in remote_hubs_executed
+            if should_run_remote_hubs:
+                remote_hubs_executed.add(title)
+
+            print(f"Scanning for '{title}' in '{location}' (Remote: {is_remote_flag}, ATS Dorks: {should_run_dorks}, Remote Hubs: {should_run_remote_hubs})...")
             
             jobs = run_all_scrapes(
                 title, location, scraperapi_key,
                 hours_old=24, is_remote=is_remote_flag,
-                seen_jobs=seen_jobs, include_ats_dorks=should_run_dorks
+                seen_jobs=seen_jobs, include_ats_dorks=should_run_dorks,
+                include_remote_hubs=should_run_remote_hubs
             )
 
             

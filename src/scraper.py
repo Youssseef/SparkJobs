@@ -549,7 +549,7 @@ def scrape_himalayas(search_term: str, proxy_url: str = "") -> list:
         print(f"Error scraping Himalayas: {e}")
     return jobs_list
 
-def run_all_scrapes(search_term: str, location: str, scraperapi_key: str = "", hours_old: int = 24, is_remote: bool = False, seen_jobs: dict = None, include_ats_dorks: bool = True) -> list:
+def run_all_scrapes(search_term: str, location: str, scraperapi_key: str = "", hours_old: int = 24, is_remote: bool = False, seen_jobs: dict = None, include_ats_dorks: bool = True, include_remote_hubs: bool = True) -> list:
     """Aggregates jobs across universal platforms, direct ATS dorks, and remote hubs in parallel."""
     all_jobs = []
     seen_urls = set()
@@ -568,7 +568,8 @@ def run_all_scrapes(search_term: str, location: str, scraperapi_key: str = "", h
         tasks.append(executor.submit(scrape_jobspy, universal_sites, search_term, location, proxy_url, 15, hours_old, is_remote_search, seen_jobs))
         
         # 3. Parallel Tasks: Direct Remote Job APIs (direct native HTTPS, saving proxy credits)
-        if is_remote_search:
+        # Always included to guarantee candidate discovery for tech & design roles, even on regional scans
+        if include_remote_hubs or is_remote_search:
             tasks.append(executor.submit(scrape_himalayas, search_term))
             tasks.append(executor.submit(scrape_remoteok, search_term))
             tasks.append(executor.submit(scrape_remotive, search_term))

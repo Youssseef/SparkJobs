@@ -4,6 +4,7 @@ import hashlib
 import time
 from datetime import datetime, timedelta
 from url_resolver import build_search_fallback_url
+from chat_id_resolver import resolve_numeric_chat_id
 
 SPARKGEN_FOOTER = "\n\n─────────────────\nPowered by <a href='https://sparkgen.net'>SparkGen</a>"
 
@@ -69,6 +70,7 @@ def send_telegram_alert(bot_token: str, chat_id: str, job: dict, ai_analysis: di
     if not bot_token or not chat_id:
         print("Missing Telegram bot_token or chat_id. Alert not sent.")
         return False
+    chat_id = resolve_numeric_chat_id(bot_token, chat_id)
 
     risk_level = ai_analysis.get("risk_level", "Low")
     if language == "ar":
@@ -212,6 +214,7 @@ def send_telegram_message(bot_token: str, chat_id: str, text: str) -> bool:
     if not bot_token or not chat_id:
         print("Missing Telegram bot_token or chat_id. Message not sent.")
         return False
+    chat_id = resolve_numeric_chat_id(bot_token, chat_id)
     url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
     payload = {
         "chat_id": chat_id,

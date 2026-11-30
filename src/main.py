@@ -333,9 +333,6 @@ def run_scanner():
                                 "match_score": match_score
                             })
 
-                            if match_score > 0:
-                                match_scores.append(match_score)
-                            
                             all_missing_keywords.extend(ai_result.get("missing_keywords") or [])
                             
                             if match_score >= min_score:
@@ -375,6 +372,8 @@ def run_scanner():
                                     tracker["alerts_sent_this_week"] = tracker.get("alerts_sent_this_week", 0) + 1
                                     time.sleep(random.uniform(0.5, 1.2))
                             
+                            if match_score > 0:
+                                match_scores.append(match_score)
                             mark_job_as_seen(seen_jobs, job_id, job["title"], job["company"], url=job.get("url", ""))
                         except Exception as eval_err:
                             print(f"Error in parallel AI eval: {eval_err}")

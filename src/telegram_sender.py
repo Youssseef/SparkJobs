@@ -235,7 +235,11 @@ def send_telegram_message(bot_token: str, chat_id: str, text: str) -> bool:
 def send_weekly_summary(bot_token: str, chat_id: str, tracker: dict, total_cycle_jobs: int, total_cycle_alerts: int, language: str = "ar") -> bool:
     """Dispatches a weekly summary to Telegram every 7 days."""
     try:
-        last_summary_dt = datetime.fromisoformat(tracker.get("last_summary_sent", datetime.now().isoformat()))
+        raw_last_summary = tracker.get("last_summary_sent")
+        if not isinstance(raw_last_summary, str) or not raw_last_summary.strip():
+            tracker["last_summary_sent"] = datetime.now().isoformat()
+            return False
+        last_summary_dt = datetime.fromisoformat(raw_last_summary.replace("Z", "+00:00").split("+")[0])
         if datetime.now() - last_summary_dt >= timedelta(days=7):
             completed_scans = tracker.get('scans_completed_this_week', 0)
             evaluated_jobs = tracker.get('jobs_evaluated_this_week', 0)
